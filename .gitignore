@@ -1,0 +1,22 @@
+# Visual Studio
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Python
+__pycache__/
+*.pyc
+venv/
+airflowenv/
+
+# Airflow
+logs/
+output/
+airflow.db
+airflow.cfg
+
+# Environment
+.env
+.env.*
+*.xlsx

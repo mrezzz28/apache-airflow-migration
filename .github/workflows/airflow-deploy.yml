@@ -1,23 +1,39 @@
-name: Airflow CI
+name: Deploy Airflow DAGs
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
-  validate:
-    runs-on: ubuntu-latest
+  deploy:
+    runs-on:
+      - self-hosted
+      - Windows
+      - X64
+      - airflow-deploy
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Validate DAG syntax
+        shell: pwsh
+        run: |
+          python -m compileall -q dags
 
-      - name: Validate DAG Syntax
-        run: python -m compileall -q dags/
+      - name: Deploy DAG files
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE "dags"
+          $target = "C:\Users\mochammad.rrp\Documents\WORK\AirflowProject\dags"
+
+          if (!(Test-Path $source)) {
+            throw "Folder dags tidak ditemukan"
+          }
+
+          if (!(Test-Path $target)) {
+            throw "Folder target Airflow tidak ditemukan"
+          }
+
+          Copy-Item -Path "$source\*.py" -Destination $target -Force
+
+          Write-Host "DAG berhasil disalin ke folder Airflow"
